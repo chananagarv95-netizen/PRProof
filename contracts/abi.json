@@ -1,11 +1,71 @@
 [
   {
+    "inputs": [
+      {
+        "internalType": "uint16",
+        "name": "agreementBps",
+        "type": "uint16"
+      }
+    ],
+    "name": "AgreementOutOfRange",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "attestationId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "AttestationExists",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NoReviewers",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint8",
+        "name": "riskScore",
+        "type": "uint8"
+      }
+    ],
+    "name": "RiskScoreOutOfRange",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "attestationId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "UnknownAttestation",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "field",
+        "type": "string"
+      }
+    ],
+    "name": "ZeroHash",
+    "type": "error"
+  },
+  {
     "anonymous": false,
     "inputs": [
       {
         "indexed": true,
         "internalType": "bytes32",
-        "name": "reviewId",
+        "name": "attestationId",
         "type": "bytes32"
       },
       {
@@ -15,21 +75,27 @@
         "type": "address"
       },
       {
-        "indexed": false,
+        "indexed": true,
         "internalType": "bytes32",
-        "name": "repoHash",
+        "name": "evidenceHash",
         "type": "bytes32"
       },
       {
         "indexed": false,
         "internalType": "bytes32",
-        "name": "prHash",
+        "name": "repositoryHash",
         "type": "bytes32"
       },
       {
         "indexed": false,
         "internalType": "bytes32",
-        "name": "reviewHash",
+        "name": "pullRequestHash",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "internalType": "bytes32",
+        "name": "sourceCommitHash",
         "type": "bytes32"
       },
       {
@@ -40,23 +106,67 @@
       },
       {
         "indexed": false,
+        "internalType": "enum PRProofRegistry.Consensus",
+        "name": "consensus",
+        "type": "uint8"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint16",
+        "name": "agreementBps",
+        "type": "uint16"
+      },
+      {
+        "indexed": false,
         "internalType": "uint64",
         "name": "timestamp",
         "type": "uint64"
       }
     ],
-    "name": "ReviewSubmitted",
+    "name": "ReviewAttested",
     "type": "event"
+  },
+  {
+    "inputs": [],
+    "name": "attestationCount",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
   },
   {
     "inputs": [
       {
         "internalType": "bytes32",
-        "name": "reviewId",
+        "name": "attestationId",
         "type": "bytes32"
       }
     ],
-    "name": "getReview",
+    "name": "exists",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "attestationId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "getAttestation",
     "outputs": [
       {
         "components": [
@@ -67,23 +177,48 @@
           },
           {
             "internalType": "bytes32",
-            "name": "repoHash",
+            "name": "repositoryHash",
             "type": "bytes32"
           },
           {
             "internalType": "bytes32",
-            "name": "prHash",
+            "name": "pullRequestHash",
             "type": "bytes32"
           },
           {
             "internalType": "bytes32",
-            "name": "reviewHash",
+            "name": "sourceCommitHash",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "evidenceHash",
             "type": "bytes32"
           },
           {
             "internalType": "uint8",
             "name": "riskScore",
             "type": "uint8"
+          },
+          {
+            "internalType": "uint8",
+            "name": "reviewerCount",
+            "type": "uint8"
+          },
+          {
+            "internalType": "enum PRProofRegistry.Consensus",
+            "name": "consensus",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint16",
+            "name": "agreementBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint16",
+            "name": "evidenceVersion",
+            "type": "uint16"
           },
           {
             "internalType": "uint64",
@@ -96,9 +231,76 @@
             "type": "bool"
           }
         ],
-        "internalType": "struct PRProofRegistry.Review",
+        "internalType": "struct PRProofRegistry.Attestation",
         "name": "",
         "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "evidenceHash",
+        "type": "bytes32"
+      }
+    ],
+    "name": "getAttestationsByEvidence",
+    "outputs": [
+      {
+        "internalType": "bytes32[]",
+        "name": "",
+        "type": "bytes32[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "reviewer",
+        "type": "address"
+      }
+    ],
+    "name": "getReviewerAttestationCount",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "reviewer",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "offset",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "limit",
+        "type": "uint256"
+      }
+    ],
+    "name": "getReviewerAttestations",
+    "outputs": [
+      {
+        "internalType": "bytes32[]",
+        "name": "page",
+        "type": "bytes32[]"
       }
     ],
     "stateMutability": "view",
@@ -133,37 +335,15 @@
         "internalType": "uint256",
         "name": "highRisk",
         "type": "uint256"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "reviewer",
-        "type": "address"
-      }
-    ],
-    "name": "getReviewsByReviewer",
-    "outputs": [
-      {
-        "internalType": "bytes32[]",
-        "name": "",
-        "type": "bytes32[]"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [],
-    "name": "reviewCount",
-    "outputs": [
+      },
       {
         "internalType": "uint256",
-        "name": "",
+        "name": "criticalRisk",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "disagreements",
         "type": "uint256"
       }
     ],
@@ -173,55 +353,28 @@
   {
     "inputs": [
       {
-        "internalType": "address",
-        "name": "",
-        "type": "address"
-      },
-      {
-        "internalType": "uint256",
-        "name": "",
-        "type": "uint256"
-      }
-    ],
-    "name": "reviewerHistory",
-    "outputs": [
-      {
         "internalType": "bytes32",
-        "name": "",
-        "type": "bytes32"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "",
-        "type": "bytes32"
-      }
-    ],
-    "name": "reviews",
-    "outputs": [
-      {
-        "internalType": "address",
-        "name": "reviewer",
-        "type": "address"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "repoHash",
+        "name": "attestationId",
         "type": "bytes32"
       },
       {
         "internalType": "bytes32",
-        "name": "prHash",
+        "name": "repositoryHash",
         "type": "bytes32"
       },
       {
         "internalType": "bytes32",
-        "name": "reviewHash",
+        "name": "pullRequestHash",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "sourceCommitHash",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "evidenceHash",
         "type": "bytes32"
       },
       {
@@ -230,48 +383,27 @@
         "type": "uint8"
       },
       {
-        "internalType": "uint64",
-        "name": "timestamp",
-        "type": "uint64"
-      },
-      {
-        "internalType": "bool",
-        "name": "exists",
-        "type": "bool"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "reviewId",
-        "type": "bytes32"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "repoHash",
-        "type": "bytes32"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "prHash",
-        "type": "bytes32"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "reviewHash",
-        "type": "bytes32"
-      },
-      {
         "internalType": "uint8",
-        "name": "riskScore",
+        "name": "reviewerCount",
         "type": "uint8"
+      },
+      {
+        "internalType": "enum PRProofRegistry.Consensus",
+        "name": "consensus",
+        "type": "uint8"
+      },
+      {
+        "internalType": "uint16",
+        "name": "agreementBps",
+        "type": "uint16"
+      },
+      {
+        "internalType": "uint16",
+        "name": "evidenceVersion",
+        "type": "uint16"
       }
     ],
-    "name": "submitReview",
+    "name": "submitAttestation",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -280,16 +412,16 @@
     "inputs": [
       {
         "internalType": "bytes32",
-        "name": "reviewId",
+        "name": "attestationId",
         "type": "bytes32"
       },
       {
         "internalType": "bytes32",
-        "name": "reviewHash",
+        "name": "evidenceHash",
         "type": "bytes32"
       }
     ],
-    "name": "verifyReview",
+    "name": "verifyEvidence",
     "outputs": [
       {
         "internalType": "bool",

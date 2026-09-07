@@ -1,5 +1,6 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from typing import Optional
+
 
 class PRFile(BaseModel):
     filename: str
@@ -7,8 +8,9 @@ class PRFile(BaseModel):
     additions: int = 0
     deletions: int = 0
     changes: int = 0
-    patch: Optional[str] = None  # the diff
+    patch: Optional[str] = None  # None for binary files or diffs GitHub omits
     previous_filename: Optional[str] = None
+
 
 class PRInfo(BaseModel):
     owner: str
@@ -20,6 +22,10 @@ class PRInfo(BaseModel):
     state: str
     base_branch: str
     head_branch: str
+    # Commit SHAs are what bind a review to an exact revision. Without them the
+    # evidence cannot be checked against the code that was actually reviewed.
+    base_sha: str
+    head_sha: str
     created_at: str
     updated_at: str
     commits: int = 0
@@ -28,3 +34,12 @@ class PRInfo(BaseModel):
     changed_files: int = 0
     files: list[PRFile] = []
     url: str
+
+    # Analysis scope. `files` may be a subset of the PR when limits bite; these
+    # fields make that visible instead of silently reviewing part of a PR.
+    truncated: bool = False
+    omitted_reason: Optional[str] = None
+
+    @property
+    def repository(self) -> str:
+        return f"{self.owner}/{self.repo}"

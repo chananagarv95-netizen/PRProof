@@ -53,6 +53,22 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npx tsc --noEmit
+      - run: npm run lint
+      # Cross-language checks. Both compare the browser implementations against
+      # the backend's golden fixtures, so a divergence fails here rather than
+      # silently contradicting the server during a verification.
+      - run: npm run check:canonical
+      - run: npm run check:commitments
+      # The diff normalization the browser uses to re-derive source.diff_hash
+      # from GitHub must match the backend's, or genuine bundles would be
+      # reported as not matching their repository.
+      - run: npm run check:diff
+      # The tamper demonstration: one edited field must change the evidence
+      # hash and be named precisely, with the commitments it breaks.
+      - run: npm run check:tamper
+      # ABI copy in sync with the contract, and the positional anchoring call
+      # in the order the contract declares.
+      - run: npm run check:abi
       - run: npm run build
         env:
           NEXT_PUBLIC_BACKEND_URL: http://localhost:8000

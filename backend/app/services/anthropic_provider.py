@@ -1,71 +1,73 @@
-import json
-from anthropic import AsyncAnthropic, APIError
+from __future__ import annotations
+
+import anthropic
+from anthropic import AsyncAnthropic
+
+from app.core.config import Settings
 from app.schemas.github import PRInfo
 from app.schemas.review import ReviewResult
-from app.services.ai_provider import AIReviewProvider
-from app.core.config import Settings
+from app.services import prompts
+from app.services.ai_provider import (
+    AIProviderError,
+    AIReviewProvider,
+    build_review,
+    extract_json_object,
+)
+
+DEFAULT_MODEL = "claude-sonnet-4-5"
+
 
 class AnthropicProvider(AIReviewProvider):
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, model: str | None = None):
+        if not settings.anthropic_api_key:
+            raise AIProviderError("ANTHROPIC_API_KEY is not set")
         self.settings = settings
-        self.client = AsyncAnthropic(api_key=self.settings.anthropic_api_key)
-        self.model = self.settings.ai_model or "claude-3-5-sonnet-20240620"
-        
+        self.client = AsyncAnthropic(
+            api_key=settings.anthropic_api_key, timeout=float(settings.ai_timeout)
+        )
+        self._model = model or settings.ai_model or DEFAULT_MODEL
+
     @property
     def provider_name(self) -> str:
         return "anthropic"
 
-    async def review(self, pr_info: PRInfo) -> ReviewResult:
-        system_prompt = """You are an expert code reviewer. Analyze the pull request for correctness, security, logic errors, error handling, maintainability, and testing.
-Provide actionable recommendations. Do not claim tests were run if they were not.
-Respond EXACTLY with a JSON matching this schema:
-{
-  "summary": "string",
-  "risk_level": "CRITICAL" | "HIGH" | "MEDIUM" | "LOW",
-  "risk_score": int (0-100),
-  "findings": [
-    {
-      "severity": "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "INFO",
-      "category": "SECURITY" | "BUG" | "LOGIC" | "ERROR_HANDLING" | "PERFORMANCE" | "MAINTAINABILITY" | "TESTING" | "STYLE",
-      "file": "string",
-      "line": int or null,
-      "title": "string",
-      "description": "string",
-      "recommendation": "string"
-    }
-  ],
-  "test_assessment": {
-    "status": "NOT_EXECUTED" | "PASS" | "FAIL" | "UNKNOWN",
-    "reason": "string"
-  }
-}"""
-        
-        prompt = f"PR Title: {pr_info.title}\nDescription: {pr_info.description}\n\nFiles:\n"
-        for f in pr_info.files:
-            prompt += f"\n--- {f.filename} ({f.status}) ---\n{f.patch}\n"
-            
-        try:
-            response = await self.client.messages.create(
-                model=self.model,
-                max_tokens=self.settings.ai_max_tokens,
-                system=system_prompt,
-                messages=[{"role": "user", "content": prompt}]
-            )
-            content = response.content[0].text
+    @property
+    def model_name(self) -> str:
+        return self._model
+
+    async def review(self, pr_info: PRInfo, role: str = "A") -> ReviewResult:
+        system = prompts.system_prompt_for(role)
+        user = prompts.build_user_message(pr_info)
+
+        last_error: Exception | None = None
+        for attempt in range(self.settings.ai_max_attempts):
             try:
-                # find first { and last } to extract JSON
-                start = content.find('{')
-                end = content.rfind('}') + 1
-                if start != -1 and end != 0:
-                    json_str = content[start:end]
-                    data = json.loads(json_str)
-                    data["files_analyzed"] = len(pr_info.files)
-                    data["model_used"] = self.model
-                    data["provider"] = self.provider_name
-                    return ReviewResult(**data)
-                else:
-                    raise ValueError("No JSON object found in response")
-            except Exception as e:
-                raise ValueError(f"Failed to parse AI response: {e}")
-        except Exception as e:
-            raise RuntimeError(f"Anthropic API error: {e}")
+                response = await self.client.messages.create(
+                    model=self._model,
+                    max_tokens=self.settings.ai_max_tokens,
+                    system=system,
+                    messages=[{"role": "user", "content": user}],
+                )
+            except anthropic.APIStatusError as e:
+                raise AIProviderError(f"Anthropic API error {e.status_code}") from e
+            except anthropic.APIError as e:
+                raise AIProviderError(f"Anthropic API error: {e}") from e
+
+            text = "".join(
+                block.text for block in response.content if getattr(block, "type", "") == "text"
+            )
+            try:
+                raw = extract_json_object(text)
+                return build_review(raw, pr_info, self.provider_name, self._model, role)
+            except Exception as e:  # schema or parse failure -> retry once
+                last_error = e
+                user = (
+                    prompts.build_user_message(pr_info)
+                    + f"\n\nYour previous response was rejected: {e}. "
+                    "Respond with a single valid JSON object matching the schema, and nothing else."
+                )
+
+        raise AIProviderError(
+            f"model output failed schema validation after "
+            f"{self.settings.ai_max_attempts} attempts: {last_error}"
+        )

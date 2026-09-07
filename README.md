@@ -2,7 +2,7 @@
 
 # PRProof
 
-### AI reviews code. Blockchain proves the review.
+### AI reviews the code. You can verify exactly what was reviewed.
 
 [![CI](https://github.com/your-username/PRProof/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/PRProof/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -14,27 +14,51 @@
 
 ---
 
+**PRProof does not try to prove an AI was right. It produces verifiable evidence
+of what an AI review actually contained** — the exact diff it was shown, what
+each of two independent reviewers concluded, where they disagreed — and commits
+that artifact to a public, timestamped hash anyone can check for themselves.
+
 ## Problem
 
-AI-assisted code reviews are becoming standard in development workflows. But there's no way to prove:
+AI-assisted code review is becoming standard. Nothing about it is checkable
+after the fact:
 
-- **What** an AI actually reviewed
-- **When** the review happened
-- **Whether** the review has been modified after the fact
-- **Who** submitted the review
+- **What** the model was actually shown — the diff, at which commits
+- **What** it actually said, before anyone edited the summary
+- **When** the review happened, and **who** produced it
+- **Whether** a second opinion agreed, or quietly disagreed
 
-Reviews exist as ephemeral text — easily edited, deleted, or fabricated.
+Reviews live as ephemeral text in a PR comment: easy to edit, delete, or write
+by hand and attribute to a model.
 
 ## Solution
 
-PRProof makes AI code reviews **verifiable, auditable, and tamper-evident** by combining:
+Three layers, each doing one job and claiming nothing beyond it:
 
-| Layer | Role |
-|-------|------|
-| **AI** | Intelligence — analyzes code for bugs, security issues, and maintainability |
-| **Blockchain** | Trust — creates an immutable, timestamped cryptographic commitment |
+| Layer | Role | What it establishes |
+|-------|------|---------------------|
+| **AI** | Intelligence | Two reviewers read the same diff independently; a deterministic layer compares them |
+| **Cryptography** | Integrity | One canonical document, one SHA-256 — change a character and the hash changes |
+| **Blockchain** | Public timestamp | A wallet commits that 32-byte hash to Sepolia, publicly and irreversibly |
 
-> **Important distinction:** PRProof does NOT claim blockchain proves an AI review is *correct*. It proves that *this exact review artifact was submitted by this wallet at this time*.
+> **The distinction that matters:** anchoring proves *this exact review artifact
+> was submitted by this wallet at this time, and has not changed since*. It says
+> nothing about whether the review was correct — a chain cannot know that, and
+> PRProof never claims it does.
+
+### Why it is checkable, not just claimed
+
+A verifier needs nothing from this project's servers. They hash the evidence
+bundle in their own browser, search the chain by that hash through their own RPC
+endpoint, recompute every field the attestation stores, and — optionally — re-derive
+the diff hash straight from the GitHub API. The reproduction procedure is written
+out in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), and the browser
+implementation is checked against the server's on every build.
+
+**Try the failure case first:** open `/verify`, load a review, and press one of
+the tamper buttons. One changed field, and the page names which field, which
+commitments it breaks, and flips from VERIFIED to FAILED.
 
 ## How It Works
 
@@ -169,6 +193,57 @@ If anyone modifies even a single character of the review, verification **will fa
 | Testing | pytest, Hardhat/Mocha, TypeScript strict mode |
 | CI | GitHub Actions |
 
+## Demo in two minutes
+
+Two terminals to run the product; a third only if you want the on-chain half.
+
+```bash
+# 1. Backend — needs ANTHROPIC_API_KEY or GOOGLE_AI_API_KEY to run real reviews
+cd backend && python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --reload            # http://localhost:8000
+
+# 2. Frontend
+cd frontend && npm install
+cp .env.example .env.local
+npm run dev                              # http://localhost:3000
+
+# 3. Optional — the registry, for the anchoring and on-chain verification steps
+cd contracts && npm install
+cp .env.example .env                     # SEPOLIA_RPC_URL + a funded DEPLOYER_PRIVATE_KEY
+npm run deploy:sepolia
+# then put the printed address in frontend/.env.local as NEXT_PUBLIC_CONTRACT_ADDRESS
+```
+
+Then walk the product in the order it builds its claim:
+
+| Step | Where | What to look at |
+|------|-------|-----------------|
+| 1 | `/review` | Paste a public pull request URL and fetch it — repository, both commit SHAs, and the diff |
+| 2 | `/review` | Run the reviewers. Reviewer B re-reads the same diff and never sees A's conclusions |
+| 3 | `/review` | **Consensus** — agreement score, shared findings, and what each reviewer saw alone |
+| 4 | `/review` | **Evidence** — the canonical artifact, re-hashed in your browser next to the server's hash |
+| 5 | `/review` | **Blockchain proof** — anchor the 32-byte commitment from your own wallet |
+| 6 | `/verify` | The provenance chain, the five checks, and the attestation compared field by field |
+| 7 | `/verify` | **Press a tamper button.** One changed field, and verification fails — with the field named |
+
+The last step is the point of the product. Pressing *Lower a reviewer's score*
+rewrites one field locally and the page immediately reports:
+
+```
+reviews[0].risk_score   changed   74 → 5
+Breaks: evidence hash, on-chain risk score
+```
+
+Every check flips from VERIFIED to FAILED, and *Restore original* brings it
+back. Nothing is sent anywhere and no transaction is submitted — the result is
+the page's ordinary verification path, not a demo branch.
+
+Without an AI key the review page says so plainly rather than inventing a review;
+without a contract address the blockchain panels say so rather than implying an
+anchor. Both are honest demo states, and both are worth showing.
+
 ## Local Setup
 
 ### Prerequisites
@@ -260,18 +335,28 @@ DEPLOYER_PRIVATE_KEY=your_private_key_here
 ## Running Tests
 
 ```bash
-# Backend (17 tests)
+# Backend — 201 tests
 cd backend && source .venv/bin/activate
 python -m pytest tests/ -v
 
-# Smart Contracts (7 tests)
+# Smart contracts — 46 tests, including an end-to-end suite that anchors a
+# bundle the backend actually produced and checks ten single-field tamper cases
 cd contracts
 npx hardhat test
 
-# Frontend (type check + build)
+# Frontend — type check plus the cross-language checks that pin the browser
+# implementations to the backend's golden fixtures
 cd frontend
+npm test        # typecheck + canonical + commitments + diff + tamper + ABI/call-site
+npm run lint
 npm run build
 ```
+
+The cross-language checks are the ones that matter most: canonicalization,
+commitment derivation and diff normalization each exist twice, in Python and in
+TypeScript, and a divergence between them would make browser verification
+silently contradict the server. Each is pinned to a golden fixture generated by
+`backend/tests/gen_vectors.py` and asserted from both sides in CI.
 
 ## Project Limitations
 

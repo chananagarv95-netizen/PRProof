@@ -6,7 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "check:canonical": "npm run build:checks && node scripts/check-canonical.mjs",
+    "test": "npm run typecheck && npm run check:canonical && npm run check:commitments && npm run check:diff && npm run check:tamper && npm run check:abi",
+    "check:commitments": "npm run build:checks && node scripts/check-commitments.mjs",
+    "check:abi": "node scripts/check-abi.mjs",
+    "build:checks": "tsc src/lib/canonical.ts src/lib/commitments.ts src/lib/github.ts src/lib/evidenceDiff.ts --outDir .canonical-build --module es2022 --target es2022 --moduleResolution bundler --lib es2022,dom --skipLibCheck && node scripts/fix-esm-specifiers.mjs",
+    "check:diff": "npm run build:checks && node scripts/check-diff.mjs",
+    "check:tamper": "npm run build:checks && node scripts/check-tamper.mjs"
   },
   "dependencies": {
     "@rainbow-me/rainbowkit": "^2.2.11",
@@ -15,6 +23,7 @@
     "lucide-react": "^1.38.0",
     "next": "16.3.4",
     "react": "19.2.8",
+    "react-diff-view": "^3.3.3",
     "react-dom": "19.2.8",
     "tailwind-merge": "^3.6.0",
     "viem": "^2.56.1",

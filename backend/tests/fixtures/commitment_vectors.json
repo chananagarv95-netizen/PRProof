@@ -1,0 +1,351 @@
+[
+  {
+    "name": "two_reviewers_partial",
+    "bundle": {
+      "schema_version": "1.0",
+      "created_at": "2026-01-03T10:00:00Z",
+      "source": {
+        "provider": "github",
+        "repository": "acme/widgets",
+        "pull_request": 42,
+        "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "head_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "diff_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "source_hash": "0x2222222222222222222222222222222222222222222222222222222222222222",
+        "analysis_scope": {
+          "files_in_pr": 31,
+          "files_analyzed": 18,
+          "truncated": true,
+          "omitted_reason": "file limit reached"
+        }
+      },
+      "reviews": [
+        {
+          "role": "A",
+          "provider": "anthropic",
+          "model": "m1",
+          "risk_level": "HIGH",
+          "risk_score": 74,
+          "findings_count": 4,
+          "review_hash": "0x3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "role": "B",
+          "provider": "gemini",
+          "model": "m2",
+          "risk_level": "MEDIUM",
+          "risk_score": 59,
+          "findings_count": 2,
+          "review_hash": "0x4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ],
+      "consensus": {
+        "risk_agreement": false,
+        "agreement_bps": 6800,
+        "verdict": "PARTIAL"
+      },
+      "final_risk": "HIGH"
+    },
+    "evidence_hash": "0x827d4ee5a1ebd40c6b61126895ac9920484d17a699d90348de0ba638ecb28cad",
+    "derived": {
+      "repository_hash": "0x37eda9b7ef9c824cdb85b4503f669853ef7d6f979a13deda4985c5319130eee9",
+      "pull_request_hash": "0x6b58c8f5a1f73c6d5759038a096e03dd915b756d180d4e292d6d6dd03284236e",
+      "source_commit_hash": "0xad24ba4266da261d913b95c8fda0b16088a26ad1b133c8c9c8b3fa1e05abaf9f",
+      "evidence_hash": "0x827d4ee5a1ebd40c6b61126895ac9920484d17a699d90348de0ba638ecb28cad",
+      "risk_score": 74,
+      "reviewer_count": 2,
+      "consensus": 2,
+      "agreement_bps": 6800,
+      "evidence_version": 100
+    }
+  },
+  {
+    "name": "single_reviewer",
+    "bundle": {
+      "schema_version": "1.0",
+      "created_at": "2026-01-03T10:00:00Z",
+      "source": {
+        "provider": "github",
+        "repository": "acme/widgets",
+        "pull_request": 42,
+        "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "head_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "diff_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "source_hash": "0x2222222222222222222222222222222222222222222222222222222222222222",
+        "analysis_scope": {
+          "files_in_pr": 31,
+          "files_analyzed": 18,
+          "truncated": true,
+          "omitted_reason": "file limit reached"
+        }
+      },
+      "reviews": [
+        {
+          "role": "A",
+          "provider": "anthropic",
+          "model": "m1",
+          "risk_level": "HIGH",
+          "risk_score": 74,
+          "findings_count": 4,
+          "review_hash": "0x3333333333333333333333333333333333333333333333333333333333333333"
+        }
+      ],
+      "consensus": {
+        "verdict": "SINGLE_REVIEWER",
+        "method": "deterministic-v1"
+      },
+      "final_risk": "HIGH"
+    },
+    "evidence_hash": "0xcd6f48141f01c0ec09c4e2b05949985cbc4def609fa42f0ca3c7b1a43e89fcc4",
+    "derived": {
+      "repository_hash": "0x37eda9b7ef9c824cdb85b4503f669853ef7d6f979a13deda4985c5319130eee9",
+      "pull_request_hash": "0x6b58c8f5a1f73c6d5759038a096e03dd915b756d180d4e292d6d6dd03284236e",
+      "source_commit_hash": "0xad24ba4266da261d913b95c8fda0b16088a26ad1b133c8c9c8b3fa1e05abaf9f",
+      "evidence_hash": "0xcd6f48141f01c0ec09c4e2b05949985cbc4def609fa42f0ca3c7b1a43e89fcc4",
+      "risk_score": 74,
+      "reviewer_count": 1,
+      "consensus": 0,
+      "agreement_bps": 0,
+      "evidence_version": 100
+    }
+  },
+  {
+    "name": "strong_consensus",
+    "bundle": {
+      "schema_version": "1.0",
+      "created_at": "2026-01-03T10:00:00Z",
+      "source": {
+        "provider": "github",
+        "repository": "acme/widgets",
+        "pull_request": 42,
+        "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "head_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "diff_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "source_hash": "0x2222222222222222222222222222222222222222222222222222222222222222",
+        "analysis_scope": {
+          "files_in_pr": 31,
+          "files_analyzed": 18,
+          "truncated": true,
+          "omitted_reason": "file limit reached"
+        }
+      },
+      "reviews": [
+        {
+          "role": "A",
+          "provider": "anthropic",
+          "model": "m1",
+          "risk_level": "HIGH",
+          "risk_score": 74,
+          "findings_count": 4,
+          "review_hash": "0x3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "role": "B",
+          "provider": "gemini",
+          "model": "m2",
+          "risk_level": "MEDIUM",
+          "risk_score": 59,
+          "findings_count": 2,
+          "review_hash": "0x4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ],
+      "consensus": {
+        "risk_agreement": true,
+        "agreement_bps": 9100,
+        "verdict": "STRONG"
+      },
+      "final_risk": "HIGH"
+    },
+    "evidence_hash": "0x8b6d25ac047b7781b599f23bcd41901fcf048aacf59645e19e4ab52ea2dd133f",
+    "derived": {
+      "repository_hash": "0x37eda9b7ef9c824cdb85b4503f669853ef7d6f979a13deda4985c5319130eee9",
+      "pull_request_hash": "0x6b58c8f5a1f73c6d5759038a096e03dd915b756d180d4e292d6d6dd03284236e",
+      "source_commit_hash": "0xad24ba4266da261d913b95c8fda0b16088a26ad1b133c8c9c8b3fa1e05abaf9f",
+      "evidence_hash": "0x8b6d25ac047b7781b599f23bcd41901fcf048aacf59645e19e4ab52ea2dd133f",
+      "risk_score": 74,
+      "reviewer_count": 2,
+      "consensus": 1,
+      "agreement_bps": 9100,
+      "evidence_version": 100
+    }
+  },
+  {
+    "name": "disagreement",
+    "bundle": {
+      "schema_version": "1.0",
+      "created_at": "2026-01-03T10:00:00Z",
+      "source": {
+        "provider": "github",
+        "repository": "acme/widgets",
+        "pull_request": 42,
+        "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "head_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "diff_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "source_hash": "0x2222222222222222222222222222222222222222222222222222222222222222",
+        "analysis_scope": {
+          "files_in_pr": 31,
+          "files_analyzed": 18,
+          "truncated": true,
+          "omitted_reason": "file limit reached"
+        }
+      },
+      "reviews": [
+        {
+          "role": "A",
+          "provider": "anthropic",
+          "model": "m1",
+          "risk_level": "HIGH",
+          "risk_score": 74,
+          "findings_count": 4,
+          "review_hash": "0x3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "role": "B",
+          "provider": "gemini",
+          "model": "m2",
+          "risk_level": "MEDIUM",
+          "risk_score": 59,
+          "findings_count": 2,
+          "review_hash": "0x4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ],
+      "consensus": {
+        "risk_agreement": false,
+        "agreement_bps": 2200,
+        "verdict": "DISAGREEMENT"
+      },
+      "final_risk": "HIGH"
+    },
+    "evidence_hash": "0x76642c9390a2fbdd85eaac45975569620f4339d8a6f9f9ab67c32dd45a1c2bd3",
+    "derived": {
+      "repository_hash": "0x37eda9b7ef9c824cdb85b4503f669853ef7d6f979a13deda4985c5319130eee9",
+      "pull_request_hash": "0x6b58c8f5a1f73c6d5759038a096e03dd915b756d180d4e292d6d6dd03284236e",
+      "source_commit_hash": "0xad24ba4266da261d913b95c8fda0b16088a26ad1b133c8c9c8b3fa1e05abaf9f",
+      "evidence_hash": "0x76642c9390a2fbdd85eaac45975569620f4339d8a6f9f9ab67c32dd45a1c2bd3",
+      "risk_score": 74,
+      "reviewer_count": 2,
+      "consensus": 3,
+      "agreement_bps": 2200,
+      "evidence_version": 100
+    }
+  },
+  {
+    "name": "unknown_verdict_falls_back_to_single",
+    "bundle": {
+      "schema_version": "1.0",
+      "created_at": "2026-01-03T10:00:00Z",
+      "source": {
+        "provider": "github",
+        "repository": "acme/widgets",
+        "pull_request": 42,
+        "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "head_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "diff_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "source_hash": "0x2222222222222222222222222222222222222222222222222222222222222222",
+        "analysis_scope": {
+          "files_in_pr": 31,
+          "files_analyzed": 18,
+          "truncated": true,
+          "omitted_reason": "file limit reached"
+        }
+      },
+      "reviews": [
+        {
+          "role": "A",
+          "provider": "anthropic",
+          "model": "m1",
+          "risk_level": "HIGH",
+          "risk_score": 74,
+          "findings_count": 4,
+          "review_hash": "0x3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "role": "B",
+          "provider": "gemini",
+          "model": "m2",
+          "risk_level": "MEDIUM",
+          "risk_score": 59,
+          "findings_count": 2,
+          "review_hash": "0x4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ],
+      "consensus": {
+        "verdict": "TOTALLY_NEW",
+        "agreement_bps": 9900
+      },
+      "final_risk": "HIGH"
+    },
+    "evidence_hash": "0xdbcb70aded6bcee22a02b624f3291464eddd1313949e1b269107cfb4b8461b9f",
+    "derived": {
+      "repository_hash": "0x37eda9b7ef9c824cdb85b4503f669853ef7d6f979a13deda4985c5319130eee9",
+      "pull_request_hash": "0x6b58c8f5a1f73c6d5759038a096e03dd915b756d180d4e292d6d6dd03284236e",
+      "source_commit_hash": "0xad24ba4266da261d913b95c8fda0b16088a26ad1b133c8c9c8b3fa1e05abaf9f",
+      "evidence_hash": "0xdbcb70aded6bcee22a02b624f3291464eddd1313949e1b269107cfb4b8461b9f",
+      "risk_score": 74,
+      "reviewer_count": 2,
+      "consensus": 0,
+      "agreement_bps": 9900,
+      "evidence_version": 100
+    }
+  },
+  {
+    "name": "unicode_repository",
+    "bundle": {
+      "schema_version": "2.7",
+      "created_at": "2026-01-03T10:00:00Z",
+      "source": {
+        "provider": "github",
+        "repository": "café/wídgets",
+        "pull_request": 42,
+        "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "head_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "diff_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "source_hash": "0x2222222222222222222222222222222222222222222222222222222222222222",
+        "analysis_scope": {
+          "files_in_pr": 31,
+          "files_analyzed": 18,
+          "truncated": true,
+          "omitted_reason": "file limit reached"
+        }
+      },
+      "reviews": [
+        {
+          "role": "A",
+          "provider": "anthropic",
+          "model": "m1",
+          "risk_level": "HIGH",
+          "risk_score": 74,
+          "findings_count": 4,
+          "review_hash": "0x3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "role": "B",
+          "provider": "gemini",
+          "model": "m2",
+          "risk_level": "MEDIUM",
+          "risk_score": 59,
+          "findings_count": 2,
+          "review_hash": "0x4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ],
+      "consensus": {
+        "risk_agreement": false,
+        "agreement_bps": 6800,
+        "verdict": "PARTIAL"
+      },
+      "final_risk": "HIGH"
+    },
+    "evidence_hash": "0x1c85acd30ed424165108594d9f697d02456aa568a6db4fcea59a7e9bab8cbd0c",
+    "derived": {
+      "repository_hash": "0xf4bf9d80dc4120c12acf283021f0af958761a91eaf0796e73330609f4ec39b69",
+      "pull_request_hash": "0xb68d9cb198909bb70700969d0d1cb33841468da04bb1cce2accb20ee259c0055",
+      "source_commit_hash": "0xad24ba4266da261d913b95c8fda0b16088a26ad1b133c8c9c8b3fa1e05abaf9f",
+      "evidence_hash": "0x1c85acd30ed424165108594d9f697d02456aa568a6db4fcea59a7e9bab8cbd0c",
+      "risk_score": 74,
+      "reviewer_count": 2,
+      "consensus": 2,
+      "agreement_bps": 6800,
+      "evidence_version": 207
+    }
+  }
+]

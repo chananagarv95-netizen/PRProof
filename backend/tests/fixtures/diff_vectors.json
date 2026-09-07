@@ -1,0 +1,131 @@
+[
+  {
+    "name": "empty_pull_request",
+    "files": [],
+    "normalized": [],
+    "diff_hash": "0x4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "name": "single_file",
+    "files": [
+      {
+        "filename": "src/auth.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 1,
+        "changes": 4,
+        "patch": "@@ -1 +1 @@\n-a\n+b"
+      }
+    ],
+    "normalized": [
+      {
+        "filename": "src/auth.ts",
+        "status": "modified",
+        "patch": "@@ -1 +1 @@\n-a\n+b"
+      }
+    ],
+    "diff_hash": "0xfd16115d6d223e3133534228a522bccce7781395874f23a080e4fae7c24f29f4"
+  },
+  {
+    "name": "sorted_by_filename",
+    "files": [
+      {
+        "filename": "z.py",
+        "status": "added",
+        "patch": "@@ +1 @@\n+z"
+      },
+      {
+        "filename": "a.py",
+        "status": "modified",
+        "patch": "@@ -1 +1 @@\n-a\n+A"
+      },
+      {
+        "filename": "M.py",
+        "status": "removed",
+        "patch": "@@ -1 @@\n-m"
+      }
+    ],
+    "normalized": [
+      {
+        "filename": "M.py",
+        "status": "removed",
+        "patch": "@@ -1 @@\n-m"
+      },
+      {
+        "filename": "a.py",
+        "status": "modified",
+        "patch": "@@ -1 +1 @@\n-a\n+A"
+      },
+      {
+        "filename": "z.py",
+        "status": "added",
+        "patch": "@@ +1 @@\n+z"
+      }
+    ],
+    "diff_hash": "0xe1ebfe0d314be6102b6e80be1aa7256a585a70fd98a0662e246bb2e2b970124e"
+  },
+  {
+    "name": "binary_file_has_a_null_patch",
+    "files": [
+      {
+        "filename": "logo.png",
+        "status": "added"
+      },
+      {
+        "filename": "src/a.ts",
+        "status": "modified",
+        "patch": "@@ -1 +1 @@\n+x"
+      }
+    ],
+    "normalized": [
+      {
+        "filename": "logo.png",
+        "status": "added",
+        "patch": null
+      },
+      {
+        "filename": "src/a.ts",
+        "status": "modified",
+        "patch": "@@ -1 +1 @@\n+x"
+      }
+    ],
+    "diff_hash": "0xf256493186e8c6746baf9ed17f90b6bda88a34088994f9ba01e2126e5dce3a8a"
+  },
+  {
+    "name": "unicode_and_newlines_in_patches",
+    "files": [
+      {
+        "filename": "docs/café.md",
+        "status": "modified",
+        "patch": "@@ -1 +1 @@\n-café\n+café 🔐\r\n"
+      }
+    ],
+    "normalized": [
+      {
+        "filename": "docs/café.md",
+        "status": "modified",
+        "patch": "@@ -1 +1 @@\n-café\n+café 🔐\r\n"
+      }
+    ],
+    "diff_hash": "0xf08a919407da2ff89c4f4d086f565a3f555be2fedb98915ea9ff7bdc7219c90d"
+  },
+  {
+    "name": "renamed_file",
+    "files": [
+      {
+        "filename": "src/new.ts",
+        "status": "renamed",
+        "previous_filename": "src/old.ts",
+        "patch": "@@ -1 +1 @@\n-old\n+new"
+      }
+    ],
+    "normalized": [
+      {
+        "filename": "src/new.ts",
+        "status": "renamed",
+        "patch": "@@ -1 +1 @@\n-old\n+new"
+      }
+    ],
+    "diff_hash": "0xc122958eb5090bde9d37226bd578e0a385bd2e79be2db1296f4627f51aeb8b86"
+  }
+]

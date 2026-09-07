@@ -1,0 +1,167 @@
+[
+  {
+    "name": "empty_object",
+    "document": {},
+    "canonical": "{}",
+    "hash": "0x44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  {
+    "name": "key_ordering",
+    "document": {
+      "b": 1,
+      "a": 2,
+      "A": 3,
+      "_z": 4
+    },
+    "canonical": "{\"A\":3,\"_z\":4,\"a\":2,\"b\":1}",
+    "hash": "0xc26c2f405d8ba1b52823395f467827ac3a82fdd92f726026bc2c0d5c0ba52f64"
+  },
+  {
+    "name": "nested",
+    "document": {
+      "z": {
+        "y": [
+          1,
+          2,
+          {
+            "b": 1,
+            "a": 2
+          }
+        ]
+      },
+      "a": null
+    },
+    "canonical": "{\"a\":null,\"z\":{\"y\":[1,2,{\"a\":2,\"b\":1}]}}",
+    "hash": "0xad6159ad0da11870e7923a57547b0e37de7afdabaa8c17fdb1c74165d4123348"
+  },
+  {
+    "name": "types",
+    "document": {
+      "t": true,
+      "f": false,
+      "n": null,
+      "i": 0,
+      "neg": -42
+    },
+    "canonical": "{\"f\":false,\"i\":0,\"n\":null,\"neg\":-42,\"t\":true}",
+    "hash": "0x6b4c32ccf555c5160548e9b7ec8699c375be42ff699bfca82560eb0d7bb4617a"
+  },
+  {
+    "name": "unicode",
+    "document": {
+      "cafe": "café",
+      "emoji": "🔐",
+      "cjk": "コード"
+    },
+    "canonical": "{\"cafe\":\"café\",\"cjk\":\"コード\",\"emoji\":\"🔐\"}",
+    "hash": "0x863ec60c5d9303e50f0c7b87fbead960d479c3718b43eefadec67a314f806247"
+  },
+  {
+    "name": "escapes",
+    "document": {
+      "q": "he said \"hi\"",
+      "bs": "a\\b",
+      "nl": "a\nb",
+      "tab": "a\tb",
+      "cr": "a\rb",
+      "ctrl": "a\u0001b"
+    },
+    "canonical": "{\"bs\":\"a\\\\b\",\"cr\":\"a\\rb\",\"ctrl\":\"a\\u0001b\",\"nl\":\"a\\nb\",\"q\":\"he said \\\"hi\\\"\",\"tab\":\"a\\tb\"}",
+    "hash": "0x01b6c4758f20779ffd11b41741b0588b8f34fd9e1fc5ae06e6c27dd9221e9b06"
+  },
+  {
+    "name": "arrays",
+    "document": {
+      "empty": [],
+      "mixed": [
+        1,
+        "two",
+        null,
+        true,
+        []
+      ]
+    },
+    "canonical": "{\"empty\":[],\"mixed\":[1,\"two\",null,true,[]]}",
+    "hash": "0x26c3223faeaa858805d4eea17fca0694e12e4e3237e7a87f5628a9a32693f8d5"
+  },
+  {
+    "name": "big_int",
+    "document": {
+      "n": 9007199254740991
+    },
+    "canonical": "{\"n\":9007199254740991}",
+    "hash": "0xe1da48c6a6089f06ecb4e0a2259e658e3786b2420f52baccdf929ec6460d7b41"
+  },
+  {
+    "name": "safe_int_bounds",
+    "document": {
+      "max": 9007199254740991,
+      "min": -9007199254740991,
+      "zero": 0
+    },
+    "canonical": "{\"max\":9007199254740991,\"min\":-9007199254740991,\"zero\":0}",
+    "hash": "0xb7b2401ddca2165824e98c61890c0aaec470258d3119dd265d02be9438bf47e6"
+  },
+  {
+    "name": "astral_key_ordering",
+    "document": {
+      "￿": 1,
+      "🔐": 2,
+      "𐀀": 3,
+      "z": 4,
+      "é": 5
+    },
+    "canonical": "{\"z\":4,\"é\":5,\"￿\":1,\"𐀀\":3,\"🔐\":2}",
+    "hash": "0xb78dbe2c93c89303641fd140298fd44bd0b7d7a7ba06db47813dfdbd57bfc63f"
+  },
+  {
+    "name": "evidence_like",
+    "document": {
+      "schema_version": "1.0",
+      "created_at": "2026-01-03T10:00:00Z",
+      "source": {
+        "provider": "github",
+        "repository": "acme/widgets",
+        "pull_request": 42,
+        "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "head_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "diff_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "source_hash": "0x2222222222222222222222222222222222222222222222222222222222222222",
+        "analysis_scope": {
+          "files_in_pr": 31,
+          "files_analyzed": 18,
+          "truncated": true,
+          "omitted_reason": "file limit reached"
+        }
+      },
+      "reviews": [
+        {
+          "role": "A",
+          "provider": "anthropic",
+          "model": "m1",
+          "risk_level": "HIGH",
+          "risk_score": 74,
+          "findings_count": 4,
+          "review_hash": "0x3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "role": "B",
+          "provider": "gemini",
+          "model": "m2",
+          "risk_level": "MEDIUM",
+          "risk_score": 59,
+          "findings_count": 2,
+          "review_hash": "0x4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ],
+      "consensus": {
+        "risk_agreement": false,
+        "agreement_bps": 6800,
+        "verdict": "PARTIAL"
+      },
+      "final_risk": "HIGH"
+    },
+    "canonical": "{\"consensus\":{\"agreement_bps\":6800,\"risk_agreement\":false,\"verdict\":\"PARTIAL\"},\"created_at\":\"2026-01-03T10:00:00Z\",\"final_risk\":\"HIGH\",\"reviews\":[{\"findings_count\":4,\"model\":\"m1\",\"provider\":\"anthropic\",\"review_hash\":\"0x3333333333333333333333333333333333333333333333333333333333333333\",\"risk_level\":\"HIGH\",\"risk_score\":74,\"role\":\"A\"},{\"findings_count\":2,\"model\":\"m2\",\"provider\":\"gemini\",\"review_hash\":\"0x4444444444444444444444444444444444444444444444444444444444444444\",\"risk_level\":\"MEDIUM\",\"risk_score\":59,\"role\":\"B\"}],\"schema_version\":\"1.0\",\"source\":{\"analysis_scope\":{\"files_analyzed\":18,\"files_in_pr\":31,\"omitted_reason\":\"file limit reached\",\"truncated\":true},\"base_commit\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"diff_hash\":\"0x1111111111111111111111111111111111111111111111111111111111111111\",\"head_commit\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"provider\":\"github\",\"pull_request\":42,\"repository\":\"acme/widgets\",\"source_hash\":\"0x2222222222222222222222222222222222222222222222222222222222222222\"}}",
+    "hash": "0x827d4ee5a1ebd40c6b61126895ac9920484d17a699d90348de0ba638ecb28cad"
+  }
+]

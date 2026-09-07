@@ -8,8 +8,10 @@ import Footer from "@/components/layout/Footer";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "PRProof | On-chain PR Review",
-  description: "AI reviews code. Blockchain proves the review.",
+  title: "PRProof | Verifiable AI code review",
+  description:
+    "AI reviews the code. You can verify exactly what was reviewed — the diff, " +
+    "both reviewers, and the consensus — against a public timestamped commitment.",
 };
 
 export default function RootLayout({
