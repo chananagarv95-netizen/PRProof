@@ -1,12 +1,20 @@
 <div align="center">
 
-<img src="docs/img/hero.svg" alt="PRProof: diff, two AI reviewers, one SHA-256, a public timestamp, and a tamper test that fails verification" width="100%">
+<img src="docs/img/hero.svg" alt="PRProof attestation certificate: reviewer A, reviewer B, agreed and differing findings and a SHA-256 value, stamped VERIFIED; then one character changes, the hash no longer matches, and a red VOID stamp lands" width="100%">
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
-![Solidity](https://img.shields.io/badge/Solidity-0.8.24-363636?logo=solidity)
-![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)
-![Network](https://img.shields.io/badge/Ethereum-Sepolia_testnet-6f7cf7?logo=ethereum&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-8a6d2f.svg?labelColor=1f3a5f)
+![Solidity](https://img.shields.io/badge/Solidity-0.8.24-363636?labelColor=1f3a5f&logo=solidity)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?labelColor=1f3a5f&logo=nextdotjs)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?labelColor=1f3a5f&logo=fastapi&logoColor=white)
+![Network](https://img.shields.io/badge/Ethereum-Sepolia_testnet-6f7cf7?labelColor=1f3a5f&logo=ethereum&logoColor=white)
+
+<br>
+
+<h3><b>&#10086; &nbsp;Notarized evidence of what an AI review actually said&nbsp; &#10086;</b></h3>
+
+<p><em>PRProof does not try to prove an AI was right. It produces verifiable evidence<br>
+of what an AI review actually contained, and commits it to a public, timestamped hash<br>
+that anyone can check for themselves.</em></p>
 
 </div>
 
@@ -17,7 +25,7 @@ of what an AI review actually contained** — the exact diff it was shown, what
 each of two independent reviewers concluded, where they disagreed — and commits
 that artifact to a public, timestamped hash anyone can check for themselves.
 
-## Problem
+## &#167; Problem
 
 AI-assisted code review is becoming standard. Nothing about it is checkable
 after the fact:
@@ -30,7 +38,7 @@ after the fact:
 Reviews live as ephemeral text in a PR comment: easy to edit, delete, or write
 by hand and attribute to a model.
 
-## Solution
+## &#167; Solution
 
 Three layers, each doing one job and claiming nothing beyond it:
 
@@ -58,27 +66,47 @@ implementation is checked against the server's on every build.
 the tamper buttons. One changed field, and the page names which field, which
 commitments it breaks, and flips from VERIFIED to FAILED.
 
-## How It Works
+## &#167; How to Verify It Yourself
+
+Nothing here asks you to trust PRProof's servers. With an evidence bundle (a JSON file), a SHA-256
+implementation and any Ethereum RPC endpoint, you can reproduce the result. The full procedure,
+including the canonicalization rules and the reference implementations, is in
+[`docs/VERIFICATION.md`](docs/VERIFICATION.md).
+
+1. **Canonicalize.** Serialize the bundle with sorted keys, no whitespace, UTF-8, integers only.
+2. **Hash.** Take the SHA-256 of that canonical text. The digest is the 32-byte value stored on chain.
+3. **Find it on chain.** Call `getAttestationsByEvidence(bytes32)` on `PRProofRegistry` with your own hash.
+   An empty answer means no attestation commits to this exact document.
+4. **Check the other committed fields.** Recompute repository, pull request, commit range, risk score,
+   reviewer count, consensus and agreement from the bundle and compare each with what the attestation stores.
+5. **Check the source binding (optional).** Re-derive `source.diff_hash` from the GitHub diff between
+   `base_commit` and `head_commit`.
+
+Or do steps 1 to 4 in your browser at `/verify`: edit one character of the bundle and the hash, the chain
+lookup and the page's verdict all change.
+
+## &#167; How It Works
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, 'Times New Roman', serif","primaryColor":"#fbf6e9","primaryTextColor":"#3b2f1a","primaryBorderColor":"#a8832d","lineColor":"#1f3a5f","tertiaryColor":"#f4ecd4"}}}%%
 flowchart TD
-  A(["📥 GitHub pull request"]) --> B["🔎 Fetch the diff<br/>(GitHub REST API)"]
-  B --> C["🤖 Two independent AI reviewers<br/>(Claude / Gemini)"]
-  C --> D["⚖️ Deterministic comparison<br/>agreements and disagreements"]
-  D --> E["🧾 Canonical review document"]
-  E --> F["🔐 SHA-256 of the document"]
-  F --> G["🦊 Wallet signs and submits the hash"]
-  G --> H[("⛓️ Ethereum Sepolia<br/>PRProofRegistry")]
-  H --> I{{"✅ Anyone re-hashes the bundle<br/>and checks the chain"}}
-  classDef a fill:#e8f1ff,stroke:#2f6fed,stroke-width:2px,color:#0b2a66
-  classDef b fill:#f3ecff,stroke:#7c4dff,stroke-width:2px,color:#2c1a66
-  classDef c fill:#eefbf3,stroke:#1f9d55,stroke-width:2px,color:#0a3d1f
+  A(["GitHub pull request"]) --> B["Fetch the diff<br/>(GitHub REST API)"]
+  B --> C["Two independent AI reviewers<br/>(Claude / Gemini)"]
+  C --> D["Deterministic comparison<br/>agreements and disagreements"]
+  D --> E["Canonical review document"]
+  E --> F["SHA-256 of the document"]
+  F --> G["Wallet signs and submits the hash"]
+  G --> H[("Ethereum Sepolia<br/>PRProofRegistry")]
+  H --> I{{"Anyone re-hashes the bundle<br/>and checks the chain"}}
+  classDef a fill:#fbf6e9,stroke:#a8832d,stroke-width:2px,color:#3b2f1a
+  classDef b fill:#f4ecd4,stroke:#1f3a5f,stroke-width:2px,color:#1f3a5f
+  classDef c fill:#e9f1e6,stroke:#1b6b45,stroke-width:2px,color:#1b6b45
   class A,B a
   class C,D,E,F b
   class G,H,I c
 ```
 
-## Architecture
+## &#167; Architecture
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -97,7 +125,7 @@ flowchart TD
 └──────────────────────┘  └──────────────────────┘
 ```
 
-## AI Review Engine
+## &#167; AI Review Engine
 
 The AI analyzes pull requests for:
 
@@ -125,7 +153,7 @@ PRProof supports multiple AI providers through a clean abstraction:
 
 Set via environment variable: `AI_PROVIDER=anthropic` or `AI_PROVIDER=gemini`
 
-## Web3 / Blockchain Layer
+## &#167; Web3 / Blockchain Layer
 
 ### Smart Contract: PRProofRegistry
 
@@ -147,7 +175,7 @@ Deployed on **Ethereum Sepolia** testnet.
 - ❌ Full review reports
 - ❌ Personal information
 
-## Verification
+## &#167; Verification
 
 PRProof provides true cryptographic verification:
 
@@ -166,7 +194,7 @@ MISMATCH → ✕ TAMPERED
 
 If anyone modifies even a single character of the review, verification **will fail**.
 
-## Privacy & Security
+## &#167; Privacy & Security
 
 - No source code stored on-chain (only hashes)
 - Repository identified by hash only
@@ -176,7 +204,7 @@ If anyone modifies even a single character of the review, verification **will fa
 - CORS configured to restrict origins
 - No secrets in logs or error messages
 
-## Tech Stack
+## &#167; Tech Stack
 
 | Component | Technology |
 |-----------|-----------|
@@ -189,7 +217,7 @@ If anyone modifies even a single character of the review, verification **will fa
 | Testing | pytest, Hardhat/Mocha, TypeScript strict mode |
 | CI | GitHub Actions |
 
-## Demo in two minutes
+## &#167; Demo in two minutes
 
 Two terminals to run the product; a third only if you want the on-chain half.
 
@@ -240,7 +268,7 @@ Without an AI key the review page says so plainly rather than inventing a review
 without a contract address the blockchain panels say so rather than implying an
 anchor. Both are honest demo states, and both are worth showing.
 
-## Local Setup
+## &#167; Local Setup
 
 ### Prerequisites
 
@@ -296,7 +324,7 @@ npm run dev
 
 Visit http://localhost:3000
 
-## Environment Variables
+## &#167; Environment Variables
 
 ### Backend (.env)
 
@@ -328,7 +356,7 @@ SEPOLIA_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/YOUR_KEY
 DEPLOYER_PRIVATE_KEY=your_private_key_here
 ```
 
-## Running Tests
+## &#167; Running Tests
 
 ```bash
 # Backend — 201 tests
@@ -354,7 +382,7 @@ TypeScript, and a divergence between them would make browser verification
 silently contradict the server. Each is pinned to a golden fixture generated by
 `backend/tests/gen_vectors.py` and asserted from both sides in CI.
 
-## Project Limitations
+## &#167; Project Limitations
 
 This is an MVP with known limitations:
 
@@ -367,7 +395,7 @@ This is an MVP with known limitations:
 7. **No rate limiting** — production would need proper rate limiting middleware
 8. **Smart contract not audited** — do not use in production without audit
 
-## Roadmap
+## &#167; Roadmap
 
 ### V2
 - [ ] GitHub App integration
@@ -389,14 +417,14 @@ This is an MVP with known limitations:
 - [ ] Mainnet deployment
 - [ ] Enterprise features
 
-## Contributing
+## &#167; Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-## Security
+## &#167; Security
 
 See [SECURITY.md](SECURITY.md) for security policy and responsible disclosure.
 
-## License
+## &#167; License
 
 [MIT](LICENSE)
