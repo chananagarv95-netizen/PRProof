@@ -120,22 +120,7 @@ flowchart TD
 
 ## &#167; Architecture
 
-```
-┌─────────────────────────────────────────────────┐
-│              Frontend (Next.js)                  │
-│   /review  /verify  /dashboard                   │
-│   wagmi + viem + RainbowKit                      │
-└──────────┬───────────────────┬──────────────────┘
-           │ HTTP              │ RPC
-┌──────────▼──────────┐  ┌────▼────────────────┐
-│   Backend (FastAPI)  │  │  Ethereum Sepolia    │
-│                      │  │                      │
-│  GitHub Service      │  │  PRProofRegistry.sol │
-│  AI Review Engine    │  │  - submitReview()    │
-│  Hashing Service     │  │  - getReview()       │
-│  SQLite Storage      │  │  - verifyReview()    │
-└──────────────────────┘  └──────────────────────┘
-```
+<p align="center"><img src="docs/img/architecture.svg" alt="PRProof architecture: Next.js frontend talks over HTTP to a FastAPI backend (GitHub service, AI review engine, hashing service, SQLite) and over RPC to the PRProofRegistry contract on Ethereum Sepolia" width="90%"></p>
 
 ## &#167; AI Review Engine
 
