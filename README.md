@@ -1,14 +1,12 @@
 <div align="center">
 
-# PRProof
+<img src="docs/img/hero.svg" alt="PRProof: diff, two AI reviewers, one SHA-256, a public timestamp, and a tamper test that fails verification" width="100%">
 
-### AI reviews the code. You can verify exactly what was reviewed.
-
-[![CI](https://github.com/your-username/PRProof/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/PRProof/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Solidity](https://img.shields.io/badge/Solidity-0.8.24-363636.svg)](contracts/)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](frontend/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](backend/)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![Solidity](https://img.shields.io/badge/Solidity-0.8.24-363636?logo=solidity)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)
+![Network](https://img.shields.io/badge/Ethereum-Sepolia_testnet-6f7cf7?logo=ethereum&logoColor=white)
 
 </div>
 
@@ -62,24 +60,22 @@ commitments it breaks, and flips from VERIFIED to FAILED.
 
 ## How It Works
 
-```
-GitHub Pull Request
-        ↓
-PRProof fetches PR data (GitHub REST API)
-        ↓
-AI reviews the code (Claude / Gemini)
-        ↓
-Structured review report with findings + risk score
-        ↓
-Deterministic canonical serialization
-        ↓
-SHA-256 hash of review artifact
-        ↓
-User connects Web3 wallet (MetaMask)
-        ↓
-Review attestation written to Ethereum Sepolia
-        ↓
-Anyone can independently verify the review hasn't been modified
+```mermaid
+flowchart TD
+  A(["📥 GitHub pull request"]) --> B["🔎 Fetch the diff<br/>(GitHub REST API)"]
+  B --> C["🤖 Two independent AI reviewers<br/>(Claude / Gemini)"]
+  C --> D["⚖️ Deterministic comparison<br/>agreements and disagreements"]
+  D --> E["🧾 Canonical review document"]
+  E --> F["🔐 SHA-256 of the document"]
+  F --> G["🦊 Wallet signs and submits the hash"]
+  G --> H[("⛓️ Ethereum Sepolia<br/>PRProofRegistry")]
+  H --> I{{"✅ Anyone re-hashes the bundle<br/>and checks the chain"}}
+  classDef a fill:#e8f1ff,stroke:#2f6fed,stroke-width:2px,color:#0b2a66
+  classDef b fill:#f3ecff,stroke:#7c4dff,stroke-width:2px,color:#2c1a66
+  classDef c fill:#eefbf3,stroke:#1f9d55,stroke-width:2px,color:#0a3d1f
+  class A,B a
+  class C,D,E,F b
+  class G,H,I c
 ```
 
 ## Architecture
