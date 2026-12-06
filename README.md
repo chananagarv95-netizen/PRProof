@@ -25,6 +25,16 @@ of what an AI review actually contained** — the exact diff it was shown, what
 each of two independent reviewers concluded, where they disagreed — and commits
 that artifact to a public, timestamped hash anyone can check for themselves.
 
+> [!NOTE]
+> **At a glance**
+>
+> | | |
+> |---|---|
+> | **What it is** | A tool that has two independent AI reviewers read a pull request, compares them, and commits a SHA-256 fingerprint (a hash) of the result to the Ethereum Sepolia test network. |
+> | **Who it is for** | Anyone who wants a review of AI-assisted code that can be checked later, not just trusted. |
+> | **What you need to run it** | Node.js 18+, Python 3.11+, an AI provider key (Anthropic or Google), and, for the on-chain half, MetaMask and Sepolia ETH. See [Demo in two minutes](#-demo-in-two-minutes). |
+> | **What you need to verify** | Only an evidence bundle, a SHA-256 tool and any Ethereum RPC endpoint. See [How to Verify It Yourself](#-how-to-verify-it-yourself). |
+
 ## &#167; Problem
 
 AI-assisted code review is becoming standard. Nothing about it is checkable
@@ -48,6 +58,7 @@ Three layers, each doing one job and claiming nothing beyond it:
 | **Cryptography** | Integrity | One canonical document, one SHA-256 — change a character and the hash changes |
 | **Blockchain** | Public timestamp | A wallet commits that 32-byte hash to Sepolia, publicly and irreversibly |
 
+> [!IMPORTANT]
 > **The distinction that matters:** anchoring proves *this exact review artifact
 > was submitted by this wallet at this time, and has not changed since*. It says
 > nothing about whether the review was correct — a chain cannot know that, and
@@ -62,9 +73,10 @@ the diff hash straight from the GitHub API. The reproduction procedure is writte
 out in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), and the browser
 implementation is checked against the server's on every build.
 
-**Try the failure case first:** open `/verify`, load a review, and press one of
-the tamper buttons. One changed field, and the page names which field, which
-commitments it breaks, and flips from VERIFIED to FAILED.
+> [!TIP]
+> **Try the failure case first:** open `/verify`, load a review, and press one of
+> the tamper buttons. One changed field, and the page names which field, which
+> commitments it breaks, and flips from VERIFIED to FAILED.
 
 ## &#167; How to Verify It Yourself
 
@@ -129,14 +141,16 @@ flowchart TD
 
 The AI analyzes pull requests for:
 
-- **Correctness** — logic errors, bugs
-- **Security** — vulnerabilities, injection risks
-- **Error handling** — missing catches, unvalidated inputs
-- **Maintainability** — code quality, complexity
-- **Testing** — coverage assessment
-- **Performance** — potential bottlenecks
+| Area | What it looks at |
+|------|------------------|
+| **Correctness** | logic errors, bugs |
+| **Security** | vulnerabilities, injection risks |
+| **Error handling** | missing catches, unvalidated inputs |
+| **Maintainability** | code quality, complexity |
+| **Testing** | coverage assessment |
+| **Performance** | potential bottlenecks |
 
-Returns a structured JSON report with:
+Returns a structured JSON report (a machine-readable file) with:
 - Risk level (CRITICAL / HIGH / MEDIUM / LOW)
 - Risk score (0-100)
 - Individual findings with severity, category, file, line, description, recommendation
@@ -160,20 +174,24 @@ Set via environment variable: `AI_PROVIDER=anthropic` or `AI_PROVIDER=gemini`
 Deployed on **Ethereum Sepolia** testnet.
 
 **What the contract stores:**
-- `reviewId` (bytes32) — unique review identifier
-- `reviewer` (address) — wallet that submitted the attestation
-- `repoHash` (bytes32) — keccak256 hash of `owner/repo`
-- `prHash` (bytes32) — keccak256 hash of `owner/repo#number`
-- `reviewHash` (bytes32) — SHA-256 hash of the canonical review JSON
-- `riskScore` (uint8) — 0-100
-- `timestamp` (uint64) — block timestamp
 
-**What the contract does NOT store:**
-- ❌ Source code
-- ❌ Repository contents
-- ❌ API keys or secrets
-- ❌ Full review reports
-- ❌ Personal information
+| Field | Type | Meaning |
+|-------|------|---------|
+| `reviewId` | bytes32 | unique review identifier |
+| `reviewer` | address | wallet that submitted the attestation |
+| `repoHash` | bytes32 | keccak256 hash of `owner/repo` |
+| `prHash` | bytes32 | keccak256 hash of `owner/repo#number` |
+| `reviewHash` | bytes32 | SHA-256 hash of the canonical review JSON |
+| `riskScore` | uint8 | 0-100 |
+| `timestamp` | uint64 | block timestamp |
+
+> [!IMPORTANT]
+> **What the contract does NOT store:**
+> - ❌ Source code
+> - ❌ Repository contents
+> - ❌ API keys or secrets
+> - ❌ Full review reports
+> - ❌ Personal information
 
 ## &#167; Verification
 
@@ -192,7 +210,8 @@ MATCH → ✓ VERIFIED
 MISMATCH → ✕ TAMPERED
 ```
 
-If anyone modifies even a single character of the review, verification **will fail**.
+> [!WARNING]
+> If anyone modifies even a single character of the review, verification **will fail**.
 
 ## &#167; Privacy & Security
 
@@ -219,25 +238,31 @@ If anyone modifies even a single character of the review, verification **will fa
 
 ## &#167; Demo in two minutes
 
-Two terminals to run the product; a third only if you want the on-chain half.
+Two terminals to run the product; a third only if you want the on-chain half. Check it worked: the frontend opens at http://localhost:3000.
 
 ```bash
-# 1. Backend — needs ANTHROPIC_API_KEY or GOOGLE_AI_API_KEY to run real reviews
+# 1. Backend — needs ANTHROPIC_API_KEY or GOOGLE_AI_API_KEY
+#    to run real reviews
 cd backend && python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-uvicorn app.main:app --reload            # http://localhost:8000
+uvicorn app.main:app --reload
+# backend is now at http://localhost:8000
 
 # 2. Frontend
 cd frontend && npm install
 cp .env.example .env.local
-npm run dev                              # http://localhost:3000
+npm run dev
+# frontend is now at http://localhost:3000
 
-# 3. Optional — the registry, for the anchoring and on-chain verification steps
+# 3. Optional — the registry, for the anchoring and
+#    on-chain verification steps
 cd contracts && npm install
-cp .env.example .env                     # SEPOLIA_RPC_URL + a funded DEPLOYER_PRIVATE_KEY
+cp .env.example .env
+# edit .env: SEPOLIA_RPC_URL + a funded DEPLOYER_PRIVATE_KEY
 npm run deploy:sepolia
-# then put the printed address in frontend/.env.local as NEXT_PUBLIC_CONTRACT_ADDRESS
+# then put the printed address in frontend/.env.local
+# as NEXT_PUBLIC_CONTRACT_ADDRESS
 ```
 
 Then walk the product in the order it builds its claim:
@@ -264,27 +289,36 @@ Every check flips from VERIFIED to FAILED, and *Restore original* brings it
 back. Nothing is sent anywhere and no transaction is submitted — the result is
 the page's ordinary verification path, not a demo branch.
 
-Without an AI key the review page says so plainly rather than inventing a review;
-without a contract address the blockchain panels say so rather than implying an
-anchor. Both are honest demo states, and both are worth showing.
+> [!NOTE]
+> Without an AI key the review page says so plainly rather than inventing a review;
+> without a contract address the blockchain panels say so rather than implying an
+> anchor. Both are honest demo states, and both are worth showing.
 
 ## &#167; Local Setup
 
 ### Prerequisites
 
-- Node.js >= 18
-- Python >= 3.11
-- MetaMask browser extension
-- Sepolia ETH ([faucet](https://sepoliafaucet.com))
+| You need | Why |
+|----------|-----|
+| Node.js >= 18 | frontend and contracts |
+| Python >= 3.11 | backend |
+| MetaMask browser extension | wallet that signs the anchor transaction |
+| Sepolia ETH ([faucet](https://sepoliafaucet.com)) | test-network funds for gas (the fee for a transaction) |
 
-### 1. Clone
+### &#167; Step 1 · Clone
+
+Copies the project to your machine.
+
 
 ```bash
 git clone https://github.com/your-username/PRProof.git
 cd PRProof
 ```
 
-### 2. Smart Contracts
+### &#167; Step 2 · Smart Contracts
+
+Installs, tests and compiles the registry contract (Hardhat is the Ethereum build tool).
+
 
 ```bash
 cd contracts
@@ -293,6 +327,8 @@ npx hardhat test          # Run tests
 npx hardhat compile       # Compile
 ```
 
+Check it worked: `npx hardhat test` ends with all tests passing.
+
 To deploy to Sepolia:
 ```bash
 cp .env.example .env
@@ -300,7 +336,10 @@ cp .env.example .env
 npx hardhat run scripts/deploy.js --network sepolia
 ```
 
-### 3. Backend
+### &#167; Step 3 · Backend
+
+Creates a private Python environment, installs the API server and starts it on port 8000.
+
 
 ```bash
 cd backend
@@ -312,7 +351,10 @@ cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 4. Frontend
+### &#167; Step 4 · Frontend
+
+Installs and starts the web app.
+
 
 ```bash
 cd frontend
@@ -322,9 +364,13 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Visit http://localhost:3000
+Check it worked: visit http://localhost:3000
 
 ## &#167; Environment Variables
+
+<details>
+<summary>Backend, frontend and contract settings (click to open)</summary>
+
 
 ### Backend (.env)
 
@@ -356,6 +402,11 @@ SEPOLIA_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/YOUR_KEY
 DEPLOYER_PRIVATE_KEY=your_private_key_here
 ```
 
+> [!WARNING]
+> Keep `DEPLOYER_PRIVATE_KEY` and API keys in `.env` files only; never commit them.
+
+</details>
+
 ## &#167; Running Tests
 
 ```bash
@@ -363,28 +414,34 @@ DEPLOYER_PRIVATE_KEY=your_private_key_here
 cd backend && source .venv/bin/activate
 python -m pytest tests/ -v
 
-# Smart contracts — 46 tests, including an end-to-end suite that anchors a
-# bundle the backend actually produced and checks ten single-field tamper cases
+# Smart contracts — 46 tests, including an end-to-end suite that
+# anchors a bundle the backend actually produced and checks
+# ten single-field tamper cases
 cd contracts
 npx hardhat test
 
-# Frontend — type check plus the cross-language checks that pin the browser
-# implementations to the backend's golden fixtures
+# Frontend — type check plus the cross-language checks that pin the
+# browser implementations to the backend's golden fixtures
 cd frontend
-npm test        # typecheck + canonical + commitments + diff + tamper + ABI/call-site
+# typecheck + canonical + commitments + diff + tamper + ABI/call-site
+npm test
 npm run lint
 npm run build
 ```
 
-The cross-language checks are the ones that matter most: canonicalization,
-commitment derivation and diff normalization each exist twice, in Python and in
-TypeScript, and a divergence between them would make browser verification
-silently contradict the server. Each is pinned to a golden fixture generated by
-`backend/tests/gen_vectors.py` and asserted from both sides in CI.
+> [!NOTE]
+> The cross-language checks are the ones that matter most: canonicalization,
+> commitment derivation and diff normalization each exist twice, in Python and in
+> TypeScript, and a divergence between them would make browser verification
+> silently contradict the server. Each is pinned to a golden fixture (a saved
+> known-good answer) generated by `backend/tests/gen_vectors.py` and asserted
+> from both sides in CI.
 
 ## &#167; Project Limitations
 
-This is an MVP with known limitations:
+> [!WARNING]
+> This is an MVP (a first working version) with known limitations. Read these before relying on it.
+
 
 1. **Public repos only** — GitHub OAuth/App not yet implemented
 2. **SQLite storage** — not suitable for production scale (PostgreSQL-ready architecture)
@@ -396,6 +453,10 @@ This is an MVP with known limitations:
 8. **Smart contract not audited** — do not use in production without audit
 
 ## &#167; Roadmap
+
+<details>
+<summary>V2, V3 and V4 plans (click to open)</summary>
+
 
 ### V2
 - [ ] GitHub App integration
@@ -416,6 +477,8 @@ This is an MVP with known limitations:
 - [ ] ERC-8004 identity/reputation concepts
 - [ ] Mainnet deployment
 - [ ] Enterprise features
+
+</details>
 
 ## &#167; Contributing
 
